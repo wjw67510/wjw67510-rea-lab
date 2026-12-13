@@ -35,7 +35,9 @@ concurrency:
 jobs:
   release-proposal:
     name: Update release proposal
-    if: github.event_name == 'push'
+    # Forks consume the upstream package; they must not try to create an
+    # independent release proposal for a version/tag they do not own.
+    if: github.repository == 'morluto/rea' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -148,7 +150,8 @@ jobs:
 
   release-please:
     name: Release Please
-    if: github.event_name == 'workflow_dispatch'
+    # Publishing is owned by the upstream repository, not downstream forks.
+    if: github.repository == 'morluto/rea' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
