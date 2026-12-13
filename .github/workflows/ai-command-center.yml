@@ -14,6 +14,7 @@ on:
         options:
           - full-ci
           - javascript-analysis
+          - ai-agent
       target_path:
         description: "Repository-relative authorized JS/Electron app folder or .asar (required for javascript-analysis)"
         required: false
@@ -37,6 +38,13 @@ jobs:
       mode: rea-js-analysis
       task_goal: ${{ inputs.task_goal }}
       target_path: ${{ inputs.target_path }}
+
+  execute-agent:
+    if: inputs.mode == 'ai-agent'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: ai-agent
+      task_goal: ${{ inputs.task_goal }}
 
   report:
     if: always()
