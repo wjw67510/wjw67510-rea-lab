@@ -4,11 +4,11 @@
 
 ## 一、先分清三层能力
 
-| 层级 | 内容 | 判断标准 |
-|---|---|---|
-| REA 自身能力 | CLI、MCP、Evidence、目标分析器、分析视图和比较工作流 | 以当前安装版本的 CLI help、MCP tools/list 和 supported-targets 为准 |
-| Agent 连接能力 | GitHub、文件、浏览器、表格、演示文稿、设计、部署等连接器 | 当前会话确实出现对应工具且提供可用 schema |
-| 外部分析引擎 | Ghidra、IDA、Hopper、JADX、Rizin 等 | 对应引擎已安装、路径可用，并且该 REA 操作报告 provider available |
+| 层级         | 内容                                | 判断标准                                                    |
+| ---------- | --------------------------------- | ------------------------------------------------------- |
+| REA 自身能力   | CLI、MCP、Evidence、目标分析器、分析视图和比较工作流 | 以当前安装版本的 CLI help、MCP tools/list 和 supported-targets 为准 |
+| Agent 连接能力 | GitHub、文件、浏览器、表格、演示文稿、设计、部署等连接器   | 当前会话确实出现对应工具且提供可用 schema                                |
+| 外部分析引擎     | Ghidra、IDA、Hopper、JADX、Rizin 等    | 对应引擎已安装、路径可用，并且该 REA 操作报告 provider available            |
 
 插件或 Skill 只是工作指引，不等于已经安装 MCP 服务、分析引擎或账号连接。不要因为某个工具在清单里，就声称当前会话能操作它。
 
