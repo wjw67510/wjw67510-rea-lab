@@ -91,17 +91,30 @@
 
 ## 七、可直接运行的云端分析工作流
 
-仓库新增 `.github/workflows/rea-target-analysis.yml`，通过 GitHub Actions 手动运行：
+### JavaScript / Electron
+
+仓库的 `.github/workflows/rea-target-analysis.yml` 可通过 GitHub Actions 手动运行：
 
 1. 把已授权的 JavaScript/Electron 应用目录或 `.asar` 文件放进仓库。不要提交密钥、个人数据或未获授权的软件。
 2. 打开仓库 **Actions → REA target analysis → Run workflow**。
 3. 在 `target_path` 填写仓库内相对路径，例如 `build/my-app` 或 `artifacts/app.asar`。
-4. 工作流会验证路径必须位于 checkout 目录内，安装固定版本 REA，并执行静态分析。
+4. 工作流验证路径位于 checkout 目录内，安装固定版本 REA 并执行静态分析。
 5. 在运行结果的 Artifacts 下载 `rea-target-analysis`，查看 `analysis.json`、`analysis.stderr` 和 `exit-code.txt`。
 
-边界：
+### Android APK
 
-- 这是手动触发的 JavaScript/Electron 静态分析工作流，不是通用 APK、原生二进制或实时浏览器分析器。
-- 工作流不执行目标应用，不需要用户 API Key 或 GitHub Secrets；GitHub Actions 仍受账号额度、仓库政策和运行时长限制。
-- 报告可能包含目标路径、URL 和应用信息。上传前确认有权分析和分享目标；Artifact 默认保留 7 天。
-- 退出码为 0，仍需检查报告中的 coverage、limitations、unknowns 和 parse failures，不能单凭绿色状态认定分析完整。
+仓库的 `.github/workflows/rea-apk-analysis.yml` 可手动执行 APK 静态分析：
+
+1. 将已获授权且**不含敏感信息**的 APK 放入仓库。当前仓库是公开仓库，提交的 APK 会公开可见；敏感或受限制 APK 不要使用此流程。
+2. 打开 **Actions → REA APK static analysis → Run workflow**。
+3. 在 `target_path` 填写仓库内 APK 相对路径，例如 `artifacts/sample.apk`。
+4. 工作流限制 APK 最大 512 MiB，安装 JDK 21，下载固定版本 JADX MCP 引擎并校验 SHA-256，再安装固定版本 REA 执行 `inspect_android_package`。
+5. 在 Artifacts 下载 `rea-apk-static-analysis`，查看 `analysis.json`、`analysis.stderr`、`exit-code.txt` 和 `input.sha256`。
+
+### 共同边界
+
+- 两个流程都只做静态分析，不执行目标应用；APK 流程需要下载 JDK/JADX，JavaScript 流程不需要目标应用运行时。
+- 不需要用户 API Key 或 GitHub Secrets；GitHub Actions 仍受账号额度、仓库政策和运行时长限制。
+- 报告可能包含目标路径、URL、包名、类名和应用信息；Artifact 默认保留 7 天。
+- 退出码为 0，仍需检查 coverage、limitations、unknowns 和 parse failures，不能单凭绿色状态认定分析完整。
+- APK 流程仅检查 APK 包信息与清单，不等于完整 Java/Kotlin 反编译、运行时行为分析、网络抓包或安全审计。
