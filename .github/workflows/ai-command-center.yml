@@ -48,9 +48,9 @@ jobs:
 
   report:
     if: always()
-    needs: [qualify, execute-analysis]
+    needs: [qualify, execute-analysis, execute-agent]
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
       mode: report
       task_goal: ${{ inputs.task_goal }}
-      upstream_result: ${{ needs.qualify.result }} / ${{ needs.execute-analysis.result }}
+      upstream_result: ${{ needs.qualify.result }} / ${{ needs.execute-analysis.result }} / ${{ needs.execute-agent.result }}
