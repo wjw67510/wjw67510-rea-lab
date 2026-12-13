@@ -29,7 +29,7 @@ settings, publishing reports, or deploying anything.
 
 Extract:
 - target and its exact location or supplied artifact;
--  requested outcome (inventory, explain behavior, compare versions, trace a
+- requested outcome (inventory, explain behavior, compare versions, trace a
   feature, diagnose, reconstruct, or report);
 - authorized environment and execution boundary;
 - output format and whether artifacts must be retained.
@@ -52,20 +52,20 @@ connection/recovery guide and continue with supported work.
 ## 3. Route by target and objective
 
 Choose the narrowest supported workflow:
--  Website/live web app: browser or capture evidence only when a browser tool is
+- Website/live web app: browser or capture evidence only when a browser tool is
   actually connected; use REA web/application workflows for supported captures
   and supplied artifacts.
--  Android APK: package inventory, manifest/signature/metadata and static
+- Android APK: package inventory, manifest/signature/metadata and static
   analysis first; runtime/device analysis only with an authorized
   ADB/device/emulator and its documented prerequisites.
--  Electron/JavaScript/ASAR: REA JavaScript application analysis; inspect
+- Electron/JavaScript/ASAR: REA JavaScript application analysis; inspect
   selected files and feature traces from its Evidence.
--  Native binary: inspect artifact/layout first; decompile only when an
+- Native binary: inspect artifact/layout first; decompile only when an
   available Ghidra/IDA/Hopper/Kuna/Rizin provider supports the requested
   operation.
--  Managed/.NET, firmware, archives, models, media or other artifacts: use the
+- Managed/.NET, firmware, archives, models, media or other artifacts: use the
   matching supported-target guide and built-in static reader where available.
--  Spreadsheet, presentation, design file, or deployment: use the corresponding
+- Spreadsheet, presentation, design file, or deployment: use the corresponding
   connected app/tool if available. These are not automatically REA capabilities.
   Never claim Figma, spreadsheet, presentation, Chrome, or Vercel access unless
   the session exposes it.
@@ -80,7 +80,7 @@ directly; do not invoke REA just because the project is named REA.
 3. Select relevant members, modules, symbols, pages, or observations.
 4. Run deeper analysis only where it answers the user's question.
 5. Trace or compare using the exact Evidence contracts and compatible sources.
-6.  Preserve the complete source Evidence or export it before the session ends
+6. Preserve the complete source Evidence or export it before the session ends
    when later work depends on it.
 
 Prefer retained Evidence references over resending large records. Use
@@ -123,15 +123,15 @@ confirms success.
 ## 7. Optional connected-tool handoffs
 
 When available and authorized:
--  GitHub: create a focused branch/PR, run required checks, inspect failures,
+- GitHub: create a focused branch/PR, run required checks, inspect failures,
   and merge only after checks pass and the change is reviewed.
--  Browser: gather page evidence; do not submit forms, purchase, publish, or
+- Browser: gather page evidence; do not submit forms, purchase, publish, or
   change account state without confirmation.
--  Spreadsheets/data analysis: preserve the source, document transformations,
+- Spreadsheets/data analysis: preserve the source, document transformations,
   validate totals and row counts, and return the workbook/report.
--  Presentations/design: use supplied source material, retain editable output
+- Presentations/design: use supplied source material, retain editable output
   where supported, and verify exported pages.
--  Deployment: inspect build/test results and target environment first; obtain
+- Deployment: inspect build/test results and target environment first; obtain
   confirmation before public deployment or DNS/account changes.
 
 These handoffs are optional integrations, not prerequisites for REA analysis.
