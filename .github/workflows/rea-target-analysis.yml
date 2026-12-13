@@ -1,0 +1,89 @@
+name: REA target analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_path:
+        description: "Repository-relative path to an authorized JavaScript/Electron app directory or .asar file"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TARGET_PATH: ${{ inputs.target_path }}
+    steps:
+      - name: Prepare isolated report directory
+        id: reports
+        shell: bash
+        run: |
+          directory=$(mktemp -d "${RUNNER_TEMP:?}/rea-analysis.XXXXXX")
+          printf 'directory=%s\n' "${directory}" >> "${GITHUB_OUTPUT:?}"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: "24.22.1"
+
+      - name: Validate target path
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${TARGET_PATH}" || "${TARGET_PATH}" = /* ]]; then
+            echo "target_path must be a non-empty repository-relative path" >&2
+            exit 2
+          fi
+          target=$(realpath -e -- "${GITHUB_WORKSPACE}/${TARGET_PATH}")
+          workspace=$(realpath -e -- "${GITHUB_WORKSPACE}")
+          case "${target}" in
+            "${workspace}/"*) ;;
+            *) echo "target_path resolves outside the checked-out repository" >&2; exit 2 ;;
+          esac
+          if [[ ! -d "${target}" && ! -f "${target}" ]]; then
+            echo "target must be an application directory or an existing .asar file" >&2
+            exit 2
+          fi
+          if [[ -f "${target}" && "${target}" != *.asar ]]; then
+            echo "single files are not accepted; provide an app directory or .asar" >&2
+            exit 2
+          fi
+          printf 'absolute_path=%s\n' "${target}" >> "${GITHUB_OUTPUT:?}"
+
+      - name: Install pinned REA
+        run: |
+          npm install --prefix "${RUNNER_TEMP}/rea-tool" --no-audit --no-fund --ignore-scripts --save-exact rea-agents@7.0.0
+          echo "${RUNNER_TEMP}/rea-tool/node_modules/.bin" >> "${GITHUB_PATH}"
+
+      - name: Analyze target and retain original exit status
+        id: analyze
+        shell: bash
+        env:
+          REPORT_DIR: ${{ steps.reports.outputs.directory }}
+          TARGET: ${{ steps.target.outputs.absolute_path }}
+        run: |
+          set +e
+          rea analyze-javascript-application "${TARGET}" --json --full-output --detail complete \
+            > "${REPORT_DIR}/analysis.json" 2> "${REPORT_DIR}/analysis.stderr"
+          status=$?
+          set -e
+          printf '%s\n' "${status}" > "${REPORT_DIR}/exit-code.txt"
+          exit "${status}"
+
+      - name: Upload report and diagnostics
+        if: ${{ always() && steps.reports.outputs.directory != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rea-target-analysis
+          path: ${{ steps.reports.outputs.directory }}
+          if-no-files-found: warn
+          retention-days: 7
