@@ -1,0 +1,48 @@
+name: AI Command Center - REA Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_goal:
+        description: "Describe the outcome you want"
+        required: true
+        type: string
+      mode:
+        description: "REA analysis mode"
+        required: true
+        type: choice
+        options:
+          - full-ci
+          - javascript-analysis
+      target_path:
+        description: "Repository-relative authorized JS/Electron app folder or .asar (required for javascript-analysis)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: inputs.mode == 'full-ci'
+    uses: ./.github/workflows/ci.yml
+    with:
+      source_sha: ${{ github.sha }}
+      remote_cache_write: false
+
+  execute-analysis:
+    if: inputs.mode == 'javascript-analysis'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: rea-js-analysis
+      task_goal: ${{ inputs.task_goal }}
+      target_path: ${{ inputs.target_path }}
+
+  report:
+    if: always()
+    needs: [qualify, execute-analysis]
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: report
+      task_goal: ${{ inputs.task_goal }}
+      upstream_result: ${{ needs.qualify.result }} / ${{ needs.execute-analysis.result }}
