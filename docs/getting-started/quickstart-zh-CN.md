@@ -60,9 +60,9 @@ npm run check:fast
 
 ## 官方资料
 
-- [原版 README](../../README.md)
+- [原版 README](https://github.com/morluto/rea/blob/main/README.md)
 - [安装与设置（英文）](../getting-started/installation.md)
 - [支持的目标与要求（英文）](../reference/supported-targets.md)
 - [MCP 运行契约（英文）](../reference/mcp-contracts.md)
-- [贡献指南](../../CONTRIBUTING.md)
+- [贡献指南](https://github.com/morluto/rea/blob/main/CONTRIBUTING.md)
 - [REA 官方网站](https://rea.tools/)
