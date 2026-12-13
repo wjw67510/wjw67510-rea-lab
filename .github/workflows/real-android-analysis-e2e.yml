@@ -1,6 +1,14 @@
 name: Real Android APK analysis E2E
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/real-android-analysis-e2e.yml
+      - scripts/verify/android/**
+      - src/android/**
+      - bridge/android/**
+      - scripts/fixtures/android/**
   workflow_dispatch:
 
 permissions:
