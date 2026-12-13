@@ -4,11 +4,11 @@
 
 ## 一、先分清三层能力
 
-| 层级         | 内容                                | 判断标准                                                    |
-| ---------- | --------------------------------- | ------------------------------------------------------- |
-| REA 自身能力   | CLI、MCP、Evidence、目标分析器、分析视图和比较工作流 | 以当前安装版本的 CLI help、MCP tools/list 和 supported-targets 为准 |
-| Agent 连接能力 | GitHub、文件、浏览器、表格、演示文稿、设计、部署等连接器   | 当前会话确实出现对应工具且提供可用 schema                                |
-| 外部分析引擎     | Ghidra、IDA、Hopper、JADX、Rizin 等    | 对应引擎已安装、路径可用，并且该 REA 操作报告 provider available            |
+| 层级           | 内容                                                     | 判断标准                                                            |
+| -------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| REA 自身能力   | CLI、MCP、Evidence、目标分析器、分析视图和比较工作流     | 以当前安装版本的 CLI help、MCP tools/list 和 supported-targets 为准 |
+| Agent 连接能力 | GitHub、文件、浏览器、表格、演示文稿、设计、部署等连接器 | 当前会话确实出现对应工具且提供可用 schema                           |
+| 外部分析引擎   | Ghidra、IDA、Hopper、JADX、Rizin 等                      | 对应引擎已安装、路径可用，并且该 REA 操作报告 provider available    |
 
 插件或 Skill 只是工作指引，不等于已经安装 MCP 服务、分析引擎或账号连接。不要因为某个工具在清单里，就声称当前会话能操作它。
 
@@ -20,6 +20,7 @@
 2. **工具发现**：读取当前 Agent 的实际工具清单和参数 schema；确认 REA
    MCP、GitHub、文件、浏览器及其他连接器是否真的可用。不要每一步都重复 setup/doctor。
 3. **目标路由**：
+
    - APK：先静态检查包清单、签名、元数据和文件；设备/模拟器运行分析必须具备授权设备和 ADB。
    - Electron/ASAR/JavaScript：使用 REA JavaScript 应用分析，再从 Evidence 选择模块、文件和功能轨迹。
    - 网站：只有浏览器或捕获工具实际连接时才做实时页面观察；对已有文件使用对应静态分析。
@@ -80,6 +81,7 @@
 
 一次工作流只有同时满足以下条件，才算真正可交付：
 
+
 - [ ] 能识别任务类型并选择当前真实可用的工具
 - [ ] 缺少工具或 provider 时能说明原因并走可行替代路径
 - [ ] 能保存并复用 Evidence，不重复做昂贵分析
@@ -91,6 +93,7 @@
 
 仓库新增 `.github/workflows/rea-target-analysis.yml`，通过 GitHub Actions 手动运行：
 
+
 1. 把已授权的 JavaScript/Electron 应用目录或 `.asar` 文件放进仓库（不要提交密钥、个人数据或未获授权的软件）。
 2. 打开仓库 **Actions → REA target analysis → Run workflow**。
 3. 在 `target_path` 填写仓库内相对路径，例如 `build/my-app` 或 `artifacts/app.asar`。
@@ -99,6 +102,7 @@
    `analysis.json`、`analysis.stderr` 和 `exit-code.txt`。
 
 边界：
+
 - 这是手动触发的 JavaScript/Electron 静态分析工作流，不是通用 APK、原生二进制或实时浏览器分析器。
 - 工作流不执行目标应用，不需要用户 API Key 或 GitHub Secrets；GitHub Actions 仍受账号额度、仓库政策和运行时长限制。
 - 报告可能包含目标路径、URL 和应用信息。上传前确认有权分析和分享目标；Artifact 默认保留 7 天。
