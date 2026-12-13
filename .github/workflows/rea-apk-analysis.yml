@@ -1,0 +1,110 @@
+name: REA APK static analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_path:
+        description: "Repository-relative path to an authorized APK (use only non-sensitive files)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TARGET_PATH: ${{ inputs.target_path }}
+      REA_JADX_HEAP_MIB: "2048"
+      REA_JADX_ACTIVE_PROCESSOR_COUNT: "2"
+    steps:
+      - name: Prepare isolated report directory
+        id: reports
+        shell: bash
+        run: |
+          directory=$(mktemp -d "${RUNNER_TEMP:?}/rea-apk-analysis.XXXXXX")
+          printf 'directory=%s\\n' "${directory}" >> "${GITHUB_OUTPUT:?}"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Validate selected APK
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${TARGET_PATH}" || "${TARGET_PATH}" = /* ]]; then
+            echo "target_path must be a non-empty repository-relative path" >&2
+            exit 2
+          fi
+          target=$(realpath -e -- "${GITHUB_WORKSPACE}/${TARGET_PATH}")
+          workspace=$(realpath -e -- "${GITHUB_WORKSPACE}")
+          case "${target}" in
+            "${workspace}/"*) ;;
+            *) echo "target_path resolves outside the checked-out repository" >&2; exit 2 ;;
+          esac
+          if [[ ! -f "${target}" || "${target}" != *.apk ]]; then
+            echo "target_path must resolve to an existing .apk file" >&2
+            exit 2
+          fi
+          size=$(stat -c '%s' -- "${target}")
+          if (( size <= 0 || size > 536870912 )); then
+            echo "APK must be between 1 byte and 512 MiB" >&2
+            exit 2
+          fi
+          printf 'absolute_path=%s\\n' "${target}" >> "${GITHUB_OUTPUT:?}"
+          sha256sum -- "${target}" > "${RUNNER_TEMP}/rea-apk-input.sha256"
+
+      - name: Install full JDK 21
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends openjdk-21-jdk-headless
+          java --list-modules | grep -q '^jdk.compiler@'
+
+      - name: Download and verify pinned JADX MCP engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="${RUNNER_TEMP}/jadx-headless-mcp-0.8.0-all.jar"
+          curl --fail --location --retry 3 --retry-all-errors \
+            --output "${jar}" \
+            "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar"
+          echo "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372  ${jar}" | sha256sum --check
+          echo "REA_JADX_MCP_JAR=${jar}" >> "${GITHUB_ENV}"
+
+      - name: Install pinned REA CLI
+        run: |
+          npm install --prefix "${RUNNER_TEMP}/rea-tool" --no-audit --no-fund --ignore-scripts --save-exact rea-agents@7.0.0
+          echo "${RUNNER_TEMP}/rea-tool/node_modules/.bin" >> "${GITHUB_PATH}"
+
+      - name: Analyze APK and retain original exit status
+        id: analyze
+        shell: bash
+        env:
+          REPORT_DIR: ${{ steps.reports.outputs.directory }}
+          TARGET: ${{ steps.target.outputs.absolute_path }}
+        run: |
+          set +e
+          rea inspect_android_package "${TARGET}" --json --detail complete \
+            > "${REPORT_DIR}/analysis.json" 2> "${REPORT_DIR}/analysis.stderr"
+          status=$?
+          set -e
+          printf '%s\\n' "${status}" > "${REPORT_DIR}/exit-code.txt"
+          exit "${status}"
+
+      - name: Record input digest
+        if: ${{ always() && steps.target.outputs.absolute_path != '' }}
+        shell: bash
+        run: cp "${RUNNER_TEMP}/rea-apk-input.sha256" "${{ steps.reports.outputs.directory }}/input.sha256"
+
+      - name: Upload report and diagnostics
+        if: ${{ always() && steps.reports.outputs.directory != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rea-apk-static-analysis
+          path: ${{ steps.reports.outputs.directory }}
+          if-no-files-found: warn
+          retention-days: 7
