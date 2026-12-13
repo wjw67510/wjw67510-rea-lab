@@ -28,6 +28,7 @@ settings, publishing reports, or deploying anything.
 ## 1. Convert the request into a task brief
 
 Extract:
+
 - target and its exact location or supplied artifact;
 - requested outcome (inventory, explain behavior, compare versions, trace a
   feature, diagnose, reconstruct, or report);
@@ -40,6 +41,7 @@ or claim to have inspected an attachment that is not accessible.
 ## 2. Discover real capabilities once
 
 Inspect the active session's tool list and schemas. Identify:
+
 - REA MCP operations available now;
 - available file, browser, GitHub, terminal, or other connectors;
 - provider availability and prerequisites for the selected operation.
@@ -52,6 +54,7 @@ connection/recovery guide and continue with supported work.
 ## 3. Route by target and objective
 
 Choose the narrowest supported workflow:
+
 - Website/live web app: browser or capture evidence only when a browser tool is
   actually connected; use REA web/application workflows for supported captures
   and supplied artifacts.
@@ -91,6 +94,7 @@ remaining coverage matters.
 ## 5. Verify before concluding
 
 For every operation, distinguish:
+
 - process success from analysis completeness;
 - static facts from runtime observations;
 - observed facts from inference and unknowns;
@@ -110,6 +114,7 @@ or silently switch targets/providers.
 ## 6. Deliver a useful result
 
 Return:
+
 - what was actually inspected and by which workflow;
 - the strongest supported findings;
 - limitations, missing evidence, and unresolved questions;
@@ -123,6 +128,7 @@ confirms success.
 ## 7. Optional connected-tool handoffs
 
 When available and authorized:
+
 - GitHub: create a focused branch/PR, run required checks, inspect failures,
   and merge only after checks pass and the change is reviewed.
 - Browser: gather page evidence; do not submit forms, purchase, publish, or
