@@ -84,3 +84,19 @@
 - [ ] 能检查失败、覆盖范围、限制和未知项
 - [ ] 输出可复查的报告、文件或 PR
 - [ ] 不把未运行的步骤、未连接的插件或未验证的部署说成已完成
+
+## 七、可直接运行的云端分析工作流
+
+仓库新增 `.github/workflows/rea-target-analysis.yml`，通过 GitHub Actions 手动运行：
+
+1. 把已授权的 JavaScript/Electron 应用目录或 `.asar` 文件放进仓库（不要提交密钥、个人数据或未获授权的软件）。
+2. 打开仓库 **Actions → REA target analysis → Run workflow**。
+3. 在 `target_path` 填写仓库内相对路径，例如 `build/my-app` 或 `artifacts/app.asar`。
+4. 工作流会验证路径必须位于 checkout 目录内，安装固定版本 REA，执行静态分析。
+5. 在运行结果的 Artifacts 下载 `rea-target-analysis`，查看 `analysis.json`、`analysis.stderr` 和 `exit-code.txt`。
+
+边界：
+- 这是手动触发的 JavaScript/Electron 静态分析工作流，不是通用 APK、原生二进制或实时浏览器分析器。
+- 工作流不执行目标应用，不需要用户 API Key 或 GitHub Secrets；GitHub Actions 仍受账号额度、仓库政策和运行时长限制。
+- 报告可能包含目标路径、URL 和应用信息。上传前确认有权分析和分享目标；Artifact 默认保留 7 天。
+- 退出码为 0 仍需检查报告中的 coverage、limitations、unknowns 和 parse failures，不能单凭绿色状态认定分析完整。
