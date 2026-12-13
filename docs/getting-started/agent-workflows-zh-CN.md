@@ -17,7 +17,8 @@
 `用户任务 → 任务简报 → 工具发现 → 目标路由 → 分阶段分析 → 证据复核 → 交付`
 
 1. **任务简报**：确认目标文件/网址、要回答的问题、授权范围和交付格式。目标缺失时只问一个关键问题。
-2. **工具发现**：读取当前 Agent 的实际工具清单和参数 schema；确认 REA MCP、GitHub、文件、浏览器及其他连接器是否真的可用。不要每一步都重复 setup/doctor。
+2.  **工具发现**：读取当前 Agent 的实际工具清单和参数 schema；确认 REA
+   MCP、GitHub、文件、浏览器及其他连接器是否真的可用。不要每一步都重复 setup/doctor。
 3. **目标路由**：
    - APK：先静态检查包清单、签名、元数据和文件；设备/模拟器运行分析必须具备授权设备和 ADB。
    - Electron/ASAR/JavaScript：使用 REA JavaScript 应用分析，再从 Evidence 选择模块、文件和功能轨迹。
@@ -71,7 +72,8 @@
 
 - 优先采用 REA 内置静态分析、免费开源 CLI、GitHub Actions 免费额度范围内的流程。
 - GitHub Actions 不是无限免费服务，超出账号额度或私有仓库限制可能产生费用；不要设计无限循环或高频无效任务。
-- Ghidra、JADX、Rizin 等工具的安装与运行取决于主机系统、架构和依赖。Android 手机上能打开 GitHub，不代表手机本机能运行完整 Linux 分析栈。
+-  Ghidra、JADX、Rizin 等工具的安装与运行取决于主机系统、架构和依赖。Android 手机上能打开 GitHub，不代表手机本机能运行完整
+  Linux 分析栈。
 - 对手机用户优先使用云端仓库操作和可下载报告；涉及设备运行分析时明确说明需要兼容设备/模拟器，不把它包装成手机已原生支持。
 
 ## 六、当前验收标准
@@ -93,7 +95,8 @@
 2. 打开仓库 **Actions → REA target analysis → Run workflow**。
 3. 在 `target_path` 填写仓库内相对路径，例如 `build/my-app` 或 `artifacts/app.asar`。
 4. 工作流会验证路径必须位于 checkout 目录内，安装固定版本 REA，执行静态分析。
-5. 在运行结果的 Artifacts 下载 `rea-target-analysis`，查看 `analysis.json`、`analysis.stderr` 和 `exit-code.txt`。
+5.  在运行结果的 Artifacts 下载 `rea-target-analysis`，查看
+   `analysis.json`、`analysis.stderr` 和 `exit-code.txt`。
 
 边界：
 - 这是手动触发的 JavaScript/Electron 静态分析工作流，不是通用 APK、原生二进制或实时浏览器分析器。
