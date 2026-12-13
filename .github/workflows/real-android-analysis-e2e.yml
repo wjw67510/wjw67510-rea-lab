@@ -1,0 +1,78 @@
+name: Real Android APK analysis E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-android-analysis-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      HUSKY: "0"
+      NODE_OPTIONS: "--max-old-space-size=2048"
+      JAVA_TOOL_OPTIONS: "-Xmx1536m -XX:ActiveProcessorCount=2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version-file: .nvmrc
+
+      - name: Select the runner-provided JDK 21
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${JAVA_HOME_21_X64:-}" || ! -x "${JAVA_HOME_21_X64}/bin/java" || ! -x "${JAVA_HOME_21_X64}/bin/javac" ]]; then
+            echo "The runner-provided JDK 21 compiler and runtime are required." >&2
+            exit 1
+          fi
+          echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME_21_X64}/bin" >> "$GITHUB_PATH"
+          "${JAVA_HOME_21_X64}/bin/java" -version
+          "${JAVA_HOME_21_X64}/bin/javac" -version
+
+      - name: Install repository dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Fetch checksum-pinned JADX and public APK fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/rea-android"
+          npm run fixtures:android -- "$directory"
+          apk="$directory/ApiDemos-debug.apk"
+          jar="$directory/$(node --input-type=module -e 'import { JADX_RELEASE } from "./src/android/JadxRelease.ts"; console.log(`jadx-headless-mcp-${JADX_RELEASE.version}-all.jar`);')"
+          test -s "$apk"
+          test -s "$jar"
+          {
+            echo "REA_ANDROID_TEST_APK=$apk"
+            echo "REA_JADX_MCP_JAR=$jar"
+          } >> "$GITHUB_ENV"
+
+      - name: Run real APK analysis through CLI and MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run verify:android 2>&1 | tee "$RUNNER_TEMP/rea-android/verification.log"
+
+      - name: Upload Android analysis evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: real-android-analysis-e2e
+          path: |
+            ${{ runner.temp }}/rea-android/verification.log
+            ${{ runner.temp }}/rea-android/metadata.log
+            ${{ runner.temp }}/rea-android/external-references.log
+          if-no-files-found: warn
+          retention-days: 7
