@@ -1,1 +1,3 @@
 This is a harmless end-to-end test of the REA Lab ChatGPT command-branch entry point. Create only one concise Markdown report under deliverables/ confirming the command was received, identifying the repository and selected local model, and recording only verifiable execution facts. Do not analyze any external target, do not modify existing source files, workflows, configuration, secrets, permissions, or security controls. Do not call paid or external services, publish anything, or access any application outside this repository. Deliver the report as a review-required PR and workflow artifact.
+
+Retry note: the previous GitHub Actions attempt ended before any job started (startup_failure). This commit requests a fresh attempt of the same harmless intake test.
