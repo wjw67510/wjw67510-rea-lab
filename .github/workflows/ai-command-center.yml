@@ -85,35 +85,3 @@ jobs:
       task_goal: ${{ format('Command issue {0} {1} - {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}
       task_domain: auto-detect
       deliverable_format: best-fit
-
-; then
-            echo "Protected workflow or credential path detected; refusing to publish." >&2
-            exit 3
-          fi
-          if git diff --cached --no-ext-diff --unified=0 | grep -Eiq 'BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}'; then
-            echo "Potential secret material detected; refusing to publish." >&2
-            exit 3
-          fi
-          git diff --cached --check
-          git config user.name "AI Command Center"
-          git config user.email "actions@users.noreply.github.com"
-          branch="ai-agent/$GITHUB_RUN_ID"
-          git switch -c "$branch"
-          git commit -m "AI agent: REA Lab command deliverable"
-          gh auth setup-git
-          git push origin "$branch"
-          title="AI agent task: ${TASK_GOAL:0:60}"
-          title="${title:0:120}"
-          gh pr create --repo "$GITHUB_REPOSITORY" --base "$DEFAULT_BRANCH" --head "$branch" \
-            --title "$title" \
-            --body "Review-required output from the local Ollama/Aider agent.\n\nTask: $TASK_GOAL\n\nRun: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\n\nNot auto-merged."
-      - name: Upload task report and deliverables
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: rea-command-deliverables
-          path: |
-            deliverables/
-            command-center-report/
-          if-no-files-found: warn
-          retention-days: 14
