@@ -51,6 +51,7 @@ jobs:
             model="qwen2.5:3b"
           fi
           echo "MODEL=$model" >> "$GITHUB_ENV"
+          echo "model=$model" >> "$GITHUB_OUTPUT"
           echo "Selected local model: $model"
       - name: Install local Ollama runtime
         timeout-minutes: 18
@@ -91,7 +92,7 @@ jobs:
         if: always()
         env:
           AGENT_RESULT: ${{ steps.ai-agent.outcome }}
-          MODEL_USED: ${{ env.MODEL }}
+          MODEL_USED: ${{ steps.model.outputs.model }}
         shell: bash
         run: |
           mkdir -p command-center-report
