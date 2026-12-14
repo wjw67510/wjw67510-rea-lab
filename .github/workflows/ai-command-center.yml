@@ -19,20 +19,23 @@ on:
         description: "Repository-relative authorized JS/Electron app folder or .asar (required for javascript-analysis)"
         required: false
         type: string
+  issues:
+    types: [labeled]
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   qualify:
-    if: inputs.mode == 'full-ci'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'full-ci'
     uses: ./.github/workflows/ci.yml
     with:
       source_sha: ${{ github.sha }}
       remote_cache_write: false
 
   execute-analysis:
-    if: inputs.mode == 'javascript-analysis'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'javascript-analysis'
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
       mode: rea-js-analysis
@@ -40,14 +43,21 @@ jobs:
       target_path: ${{ inputs.target_path }}
 
   execute-agent:
-    if: inputs.mode == 'ai-agent'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'ai-agent'
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
       mode: ai-agent
       task_goal: ${{ inputs.task_goal }}
 
+  issue-agent:
+    if: github.event_name == 'issues' && github.event.label.name == 'ai-task' && github.event.issue.user.login == 'wjw67510'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: ai-agent
+      task_goal: ${{ format('Issue #{0}: {1}\n\n{2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}
+
   report:
-    if: always()
+    if: github.event_name == 'workflow_dispatch' && always()
     needs: [qualify, execute-analysis, execute-agent]
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
