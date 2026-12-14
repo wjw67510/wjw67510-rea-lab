@@ -68,7 +68,7 @@ jobs:
       upstream_result: ${{ needs.qualify.result }} / ${{ needs.execute-analysis.result }} / ${{ needs.execute-agent.result }}
 
   execute-routed-task:
-    if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center'
+    if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center' && github.event.client_payload.task_goal != ''
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@87bcc21a9be7fdafc9da86cb3536c3b347c2fa6c
     with:
       mode: ai-agent
