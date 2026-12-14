@@ -117,24 +117,3 @@ jobs:
             command-center-report/
           if-no-files-found: warn
           retention-days: 14
-
-  cleanup-command-branch:
-    if: github.event_name == 'push' && needs.command-push-agent.result == 'success' && startsWith(github.ref, 'refs/heads/command/')
-    needs: command-push-agent
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Delete completed temporary command branch
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
-        with:
-          github-token: ${{ github.token }}
-          script: |
-            const branch = context.ref.replace("refs/heads/", "");
-            await github.rest.git.deleteRef({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: "heads/" + branch
-            });
-            core.summary.addText("Deleted completed temporary command branch: " + branch);
-            await core.summary.write();
