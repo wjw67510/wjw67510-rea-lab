@@ -1,4 +1,4 @@
-name: AI Command Center - Meme Researcher
+name: AI Command Center - REA Lab
 
 on:
   workflow_dispatch:
@@ -8,12 +8,19 @@ on:
         required: true
         type: string
       mode:
-        description: "Choose tests or the free local AI coding agent"
+        description: "REA analysis mode"
         required: true
         type: choice
         options:
-          - tests
+          - full-ci
+          - javascript-analysis
           - ai-agent
+      target_path:
+        description: "Repository-relative authorized JS/Electron app folder or .asar (required for javascript-analysis)"
+        required: false
+        type: string
+  repository_dispatch:
+    types: [ai-command-center-task]
   issues:
     types: [opened]
 
@@ -22,17 +29,49 @@ permissions:
   pull-requests: write
 
 jobs:
-  execute:
-    if: github.event_name == 'workflow_dispatch'
+  qualify:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'full-ci'
+    uses: ./.github/workflows/ci.yml
+    with:
+      source_sha: \${{ github.sha }}
+      remote_cache_write: false
+
+  execute-analysis:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'javascript-analysis'
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
-      mode: ${{ inputs.mode }}
-      task_goal: ${{ inputs.task_goal }}
+      mode: rea-js-analysis
+      task_goal: \${{ inputs.task_goal }}
+      target_path: \${{ inputs.target_path }}
+
+  execute-agent:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'ai-agent'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: ai-agent
+      task_goal: \${{ inputs.task_goal }}
 
   issue-agent:
     if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'enhancement') && github.event.issue.user.login == 'wjw67510'
     uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
     with:
       mode: ai-agent
-      task_goal: "${{ format('Issue {0} - {1} {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}"
-\n  execute-routed-task:\n    if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center'\n    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main\n    with:\n      mode: ai-agent\n      task_goal: ${{ github.event.client_payload.task_goal }}\n      task_domain: ${{ github.event.client_payload.task_domain || 'auto-detect' }}\n      deliverable_format: ${{ github.event.client_payload.deliverable_format || 'best-fit' }}\n
+      task_goal: \${{ format('Issue {0} - {1} {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}
+
+  report:
+    if: github.event_name == 'workflow_dispatch' && always()
+    needs: [qualify, execute-analysis, execute-agent]
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: report
+      task_goal: \${{ inputs.task_goal }}
+      upstream_result: \${{ needs.qualify.result }} / \${{ needs.execute-analysis.result }} / \${{ needs.execute-agent.result }}
+
+  execute-routed-task:
+    if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center'
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    with:
+      mode: ai-agent
+      task_goal: \${{ github.event.client_payload.task_goal }}
+      task_domain: \${{ github.event.client_payload.task_domain || 'auto-detect' }}
+      deliverable_format: \${{ github.event.client_payload.deliverable_format || 'best-fit' }}
