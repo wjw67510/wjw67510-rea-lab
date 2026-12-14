@@ -1,0 +1,3 @@
+# Command request
+
+This is a harmless end-to-end test of the ChatGPT command-branch entry point. Create one concise Markdown report under `deliverables/` confirming the command was received, identifying this repository and selected local model, and recording only verifiable execution facts. Do not modify existing source files, workflows, configuration, secrets, permissions, or security gates. Do not analyze external targets, call paid services, publish anything, or perform destructive actions. Deliver the report as a review-required PR and workflow artifact.
