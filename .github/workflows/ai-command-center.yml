@@ -38,7 +38,7 @@ jobs:
 
   execute-analysis:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'javascript-analysis'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@76e1a082258e62746555627ea2d3bcb5051a3e77
     with:
       mode: rea-js-analysis
       task_goal: ${{ inputs.task_goal }}
@@ -46,14 +46,14 @@ jobs:
 
   execute-agent:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'ai-agent'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@76e1a082258e62746555627ea2d3bcb5051a3e77
     with:
       mode: ai-agent
       task_goal: ${{ inputs.task_goal }}
 
   issue-agent:
     if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'enhancement') && github.event.issue.user.login == 'wjw67510'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@76e1a082258e62746555627ea2d3bcb5051a3e77
     with:
       mode: ai-agent
       task_goal: "${{ format('Issue {0} - {1} {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}"
@@ -61,7 +61,7 @@ jobs:
   report:
     if: github.event_name == 'workflow_dispatch' && always()
     needs: [qualify, execute-analysis, execute-agent]
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@76e1a082258e62746555627ea2d3bcb5051a3e77
     with:
       mode: report
       task_goal: ${{ inputs.task_goal }}
@@ -69,7 +69,7 @@ jobs:
 
   dispatch-agent:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'ai-command-task'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@main
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@76e1a082258e62746555627ea2d3bcb5051a3e77
     with:
       mode: ai-agent
       task_goal: ${{ github.event.client_payload.task_goal }}
