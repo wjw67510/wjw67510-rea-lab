@@ -39,7 +39,7 @@ jobs:
 
   execute-analysis:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'javascript-analysis'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: rea-js-analysis
       task_goal: ${{ inputs.task_goal }}
@@ -47,14 +47,14 @@ jobs:
 
   execute-agent:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'ai-agent'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: ai-agent
       task_goal: ${{ inputs.task_goal }}
 
   issue-agent:
     if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'enhancement') && github.event.issue.user.login == 'wjw67510'
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: ai-agent
       task_goal: ${{ format('Issue {0} - {1} {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}
@@ -62,7 +62,7 @@ jobs:
   report:
     if: github.event_name == 'workflow_dispatch' && always()
     needs: [qualify, execute-analysis, execute-agent]
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: report
       task_goal: ${{ inputs.task_goal }}
@@ -70,7 +70,7 @@ jobs:
 
   execute-routed-task:
     if: github.event_name == 'repository_dispatch' && github.event.client_payload.source_repository == 'wjw67510/ai-command-center' && github.event.client_payload.task_goal != '' && github.event.client_payload.task_id != ''
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: ai-agent
       task_goal: ${{ github.event.client_payload.task_goal }}
@@ -80,7 +80,7 @@ jobs:
 
   command-issue-agent:
     if: github.event_name == 'issues' && github.event.issue.user.login == 'wjw67510' && startsWith(github.event.issue.title, '[COMMAND]')
-    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@cad7266a7d78086e9f675df534a99db3e9764e8c
+    uses: wjw67510/ai-command-center/.github/workflows/project-executor.yml@3c08b9baa8162cfdf65b80f735986101f7eefaaa
     with:
       mode: ai-agent
       task_goal: ${{ format('Command issue {0} {1} - {2}', github.event.issue.number, github.event.issue.title, github.event.issue.body) }}
