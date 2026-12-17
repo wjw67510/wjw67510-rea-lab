@@ -850,6 +850,7 @@ const PATH_SCOPES = {
     ".github/workflows/real-android-metadata.yml",
     "bridge/android/**",
     "src/android/JadxRelease.ts",
+    "scripts/verify/android/external-invokes.mjs",
     "scripts/fixtures/android/**",
     "tests/conformance/android/**",
     "tests/fixtures/android/static-initializers/**",
