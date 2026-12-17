@@ -1543,6 +1543,11 @@ jobs:
     if: needs.changes.outputs.android_metadata == 'true'
     uses: ./.github/workflows/real-android-metadata.yml
 
+  android_analysis_e2e:
+    needs: [changes, static]
+    if: needs.changes.outputs.android_metadata == 'true'
+    uses: ./.github/workflows/real-android-analysis-e2e.yml
+
   website:
     needs: [changes, static]
     if: needs.changes.outputs.website == 'true'
@@ -1589,6 +1594,7 @@ jobs:
         nativeaot,
         ghidra_bridge,
         android_metadata,
+        android_analysis_e2e,
         website,
       ]
     runs-on: ubuntu-24.04
