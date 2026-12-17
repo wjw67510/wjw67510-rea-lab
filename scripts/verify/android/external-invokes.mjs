@@ -214,7 +214,17 @@ const verifyLimit = async (
 };
 
 const checkSiteBudget = (value, digest) => {
-  const evidence = parseEvidence(value);
+  // A budgeted CLI invocation returns a delivery envelope; its validated
+  // summary is the Evidence projection to compare with the complete MCP reply.
+  // MCP calls still return Evidence directly.
+  const candidate =
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    "summary" in value
+      ? value.summary
+      : value;
+  const evidence = parseEvidence(candidate);
   assert.equal(evidence.subject.identity.sha256, digest);
   const result = evidence.normalized_result;
   assert.equal(result.total, 11);
