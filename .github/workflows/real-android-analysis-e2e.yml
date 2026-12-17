@@ -10,6 +10,7 @@ on:
       - bridge/android/**
       - scripts/fixtures/android/**
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
