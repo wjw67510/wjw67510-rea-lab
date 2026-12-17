@@ -15,7 +15,6 @@ on:
 permissions:
   contents: read
 
-
 jobs:
   android-analysis:
     runs-on: ubuntu-24.04
