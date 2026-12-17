@@ -227,6 +227,7 @@ const checkSiteBudget = (value, digest) => {
   const evidence = parseEvidence(candidate);
   assert.equal(evidence.subject.identity.sha256, digest);
   const result = evidence.normalized_result;
+  console.log("SITE_BUDGET_NORMALIZED_RESULT", JSON.stringify(result));
   // Summary projections preserve the complete caller list but may omit the
   // complete-result aggregate total; assert the delivered inventory itself.
   assert.equal(result.references.length, 11);
