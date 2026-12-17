@@ -15,9 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: real-android-analysis-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   android-analysis:
