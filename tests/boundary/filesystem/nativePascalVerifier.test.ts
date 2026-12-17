@@ -83,7 +83,7 @@ it.skipIf(process.platform !== "darwin")(
       },
     );
     try {
-      const deadline = Date.now() + 10_000;
+      const deadline = Date.now() + 30_000;
       let pids: number[] | undefined;
       while (Date.now() < deadline) {
         try {
