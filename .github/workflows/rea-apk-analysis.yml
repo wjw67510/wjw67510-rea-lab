@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           directory=$(mktemp -d "${RUNNER_TEMP:?}/rea-apk-analysis.XXXXXX")
-          printf 'directory=%s\\n' "${directory}" >> "${GITHUB_OUTPUT:?}"
+          printf 'directory=%s\n' "${directory}" >> "${GITHUB_OUTPUT:?}"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -55,7 +55,7 @@ jobs:
             echo "APK must be between 1 byte and 512 MiB" >&2
             exit 2
           fi
-          printf 'absolute_path=%s\\n' "${target}" >> "${GITHUB_OUTPUT:?}"
+          printf 'absolute_path=%s\n' "${target}" >> "${GITHUB_OUTPUT:?}"
           sha256sum -- "${target}" > "${RUNNER_TEMP}/rea-apk-input.sha256"
 
       - name: Install full JDK 21
