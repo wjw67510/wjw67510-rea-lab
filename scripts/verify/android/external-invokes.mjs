@@ -277,7 +277,9 @@ const checkSiteBudget = (value, digest) => {
     );
   } else {
     assert.equal(result.counts.references, 11);
-    assert.ok(result.counts.by_kind && typeof result.counts.by_kind === "object");
+    assert.ok(
+      result.counts.by_kind && typeof result.counts.by_kind === "object",
+    );
   }
   assert.ok(Buffer.byteLength(JSON.stringify(evidence)) < 8 * 1024 * 1024);
   return evidence;
