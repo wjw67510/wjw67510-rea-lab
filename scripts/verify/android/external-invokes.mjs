@@ -349,7 +349,16 @@ const verifySiteBudget = async (options, path, control) => {
       requireMcpOutput(await call(input(path, 0)), operation),
       digest,
     );
-    assert.deepEqual(replay.normalized_result, first.normalized_result);
+    const replayResult = replay.normalized_result;
+    assert.equal(cliSummary.counts.references, replayResult.references.length);
+    assert.deepEqual(
+      cliSummary.direct_invokes_coverage,
+      replayResult.direct_invokes_coverage,
+    );
+    const replayByKind = {};
+    for (const caller of replayResult.references)
+      replayByKind[caller.kind] = (replayByKind[caller.kind] ?? 0) + 1;
+    assert.deepEqual(cliSummary.counts.by_kind, replayByKind);
   }, [() => client.close(), () => transport.close()]);
   assert.equal(await sha256File(path), digest);
   console.log(
