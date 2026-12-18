@@ -143,6 +143,7 @@ const verifyApk = async (options, path, dexEntry) => {
               await completeEvidenceToolArguments("inspect_android_method", {
                 path,
                 ...caller.source_selector,
+              name: caller.source_selector.method_name,
               }),
             ),
             "inspect_android_method",
