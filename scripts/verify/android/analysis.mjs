@@ -167,7 +167,21 @@ await withLoggedVerifierMcpClient(mcpOptions, async (client) => {
     );
     // Raw observations retain different workspace paths and load durations.
     // Validate each evidence ID independently; compare portable results/intent.
-    assert.deepEqual(evidence.parameters, cliResults.get(task.name).parameters);
+    const mcpOnlyDefaults = Object.fromEntries(
+      Object.entries(evidence.parameters).filter(
+        ([key]) => !Object.hasOwn(task.input, key),
+      ),
+    );
+    assert.deepEqual(
+      mcpOnlyDefaults,
+      task.name === "search_android_classes" ? { limit: 256 } : {},
+    );
+    assert.deepEqual(
+      Object.fromEntries(
+        Object.keys(task.input).map((key) => [key, evidence.parameters[key]]),
+      ),
+      cliResults.get(task.name).parameters,
+    );
     assert.deepEqual(evidence.provider, cliResults.get(task.name).provider);
     assert.deepEqual(
       evidence.subject.identity,
