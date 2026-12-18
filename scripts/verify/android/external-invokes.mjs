@@ -226,7 +226,8 @@ const checkSiteBudget = (value, digest) => {
   // Over-budget CLI delivery carries a summary Evidence projection. The
   // Android summary intentionally exposes counts, not the full references
   // array; direct MCP Evidence below remains the source for row-level checks.
-  const result = evidence.normalized_result.summary ?? evidence.normalized_result;
+  const result =
+    evidence.normalized_result.summary ?? evidence.normalized_result;
   const references = result.references;
   const referenceCount = Array.isArray(references)
     ? references.length
@@ -238,7 +239,9 @@ const checkSiteBudget = (value, digest) => {
   assert.ok(Number.isInteger(partial) && partial > 0);
   assert.equal(coverage.complete_using_nodes, 11 - partial);
   assert.equal(coverage.unknown_using_nodes, 0);
-  assert.ok(Number.isInteger(coverage.recorded_sites) && coverage.recorded_sites > 0);
+  assert.ok(
+    Number.isInteger(coverage.recorded_sites) && coverage.recorded_sites > 0,
+  );
   if (Array.isArray(references)) {
     assert.deepEqual(coverage, {
       complete_using_nodes: 11 - partial,
@@ -260,7 +263,11 @@ const checkSiteBudget = (value, digest) => {
     assert.deepEqual(
       references.map((caller) => caller.source_selector),
       [
-        { class_name: "fixture.AHeavy", method_name: "call", overload_index: 0 },
+        {
+          class_name: "fixture.AHeavy",
+          method_name: "call",
+          overload_index: 0,
+        },
         ...Array.from({ length: 10 }, (_, index) => ({
           class_name: "fixture.ZShort",
           method_name: `tail${index}`,
