@@ -214,42 +214,73 @@ const verifyLimit = async (
 };
 
 const checkSiteBudget = (value, digest) => {
-  const evidence = parseEvidence(value);
+  const candidate =
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    "summary" in value
+      ? value.summary
+      : value;
+  const evidence = parseEvidence(candidate);
   assert.equal(evidence.subject.identity.sha256, digest);
-  const result = evidence.normalized_result;
-  assert.equal(result.total, 11);
-  const partial = result.references.filter(
-    (caller) => !caller.direct_invokes_exhaustive,
-  ).length;
-  assert.ok(partial > 0);
-  assert.deepEqual(result.direct_invokes_coverage, {
-    complete_using_nodes: 11 - partial,
-    partial_using_nodes: partial,
-    unknown_using_nodes: 0,
-    recorded_sites: result.references.reduce(
-      (count, caller) => count + caller.direct_invokes.length,
-      0,
-    ),
-  });
-  assert.equal(result.references[0].containing_class, "fixture.AHeavy");
-  assert.equal(result.references[0].direct_invokes_exhaustive, false);
-  assert.ok(result.references[0].direct_invokes.length < 10000);
+  // Over-budget CLI delivery carries a summary Evidence projection. The
+  // Android summary intentionally exposes counts, not the full references
+  // array; direct MCP Evidence below remains the source for row-level checks.
+  const result =
+    evidence.normalized_result.summary ?? evidence.normalized_result;
+  const references = result.references;
+  const referenceCount = Array.isArray(references)
+    ? references.length
+    : result.counts?.references;
+  assert.equal(referenceCount, 11);
+  const coverage = result.direct_invokes_coverage;
+  assert.ok(coverage && typeof coverage === "object");
+  const partial = coverage.partial_using_nodes;
+  assert.ok(Number.isInteger(partial) && partial > 0);
+  assert.equal(coverage.complete_using_nodes, 11 - partial);
+  assert.equal(coverage.unknown_using_nodes, 0);
   assert.ok(
-    result.references
-      .slice(1)
-      .every((caller) => caller.containing_class === "fixture.ZShort"),
+    Number.isInteger(coverage.recorded_sites) && coverage.recorded_sites > 0,
   );
-  assert.deepEqual(
-    result.references.map((caller) => caller.source_selector),
-    [
-      { class_name: "fixture.AHeavy", method_name: "call", overload_index: 0 },
-      ...Array.from({ length: 10 }, (_, index) => ({
-        class_name: "fixture.ZShort",
-        method_name: `tail${index}`,
-        overload_index: 0,
-      })),
-    ],
-  );
+  if (Array.isArray(references)) {
+    assert.deepEqual(coverage, {
+      complete_using_nodes: 11 - partial,
+      partial_using_nodes: partial,
+      unknown_using_nodes: 0,
+      recorded_sites: references.reduce(
+        (total, caller) => total + caller.direct_invokes.length,
+        0,
+      ),
+    });
+    assert.equal(references[0].containing_class, "fixture.AHeavy");
+    assert.equal(references[0].direct_invokes_exhaustive, false);
+    assert.ok(references[0].direct_invokes.length < 10000);
+    assert.ok(
+      references
+        .slice(1)
+        .every((caller) => caller.containing_class === "fixture.ZShort"),
+    );
+    assert.deepEqual(
+      references.map((caller) => caller.source_selector),
+      [
+        {
+          class_name: "fixture.AHeavy",
+          method_name: "call",
+          overload_index: 0,
+        },
+        ...Array.from({ length: 10 }, (_, index) => ({
+          class_name: "fixture.ZShort",
+          method_name: `tail${index}`,
+          overload_index: 0,
+        })),
+      ],
+    );
+  } else {
+    assert.equal(result.counts.references, 11);
+    assert.ok(
+      result.counts.by_kind && typeof result.counts.by_kind === "object",
+    );
+  }
   assert.ok(Buffer.byteLength(JSON.stringify(evidence)) < 8 * 1024 * 1024);
   return evidence;
 };
@@ -285,7 +316,17 @@ const verifySiteBudget = async (options, path, control) => {
       requireMcpOutput(firstReply, operation),
       digest,
     );
-    assert.deepEqual(result.normalized_result, first.normalized_result);
+    const cliSummary = first.normalized_result.summary;
+    const mcpResult = result.normalized_result;
+    assert.equal(cliSummary.counts.references, mcpResult.references.length);
+    assert.deepEqual(
+      cliSummary.direct_invokes_coverage,
+      mcpResult.direct_invokes_coverage,
+    );
+    const byKind = {};
+    for (const caller of mcpResult.references)
+      byKind[caller.kind] = (byKind[caller.kind] ?? 0) + 1;
+    assert.deepEqual(cliSummary.counts.by_kind, byKind);
     assert.equal(
       requireMcpToolError(
         await call({ ...input(path, 0), class_name: "fixture.Absent" }),
@@ -317,7 +358,16 @@ const verifySiteBudget = async (options, path, control) => {
       requireMcpOutput(await call(input(path, 0)), operation),
       digest,
     );
-    assert.deepEqual(replay.normalized_result, first.normalized_result);
+    const replayResult = replay.normalized_result;
+    assert.equal(cliSummary.counts.references, replayResult.references.length);
+    assert.deepEqual(
+      cliSummary.direct_invokes_coverage,
+      replayResult.direct_invokes_coverage,
+    );
+    const replayByKind = {};
+    for (const caller of replayResult.references)
+      replayByKind[caller.kind] = (replayByKind[caller.kind] ?? 0) + 1;
+    assert.deepEqual(cliSummary.counts.by_kind, replayByKind);
   }, [() => client.close(), () => transport.close()]);
   assert.equal(await sha256File(path), digest);
   console.log(
