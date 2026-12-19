@@ -9,7 +9,10 @@ export const verifyAndroidClassSearch = async ({ client, path, sha256 }) => {
       // The verifier needs a complete oracle, not the public default page.
       // The fixed ApiDemos fixture has 2,876 classes; 4,096 keeps it in one
       // complete request while ordinary callers retain the 256-row default.
-      { name: "search_android_classes", arguments: { path, query, limit: 4096 } },
+      {
+        name: "search_android_classes",
+        arguments: { path, query, limit: 4096 },
+      },
       { timeout: 150_000 },
     );
     assert.notEqual(response.structuredContent, undefined);
