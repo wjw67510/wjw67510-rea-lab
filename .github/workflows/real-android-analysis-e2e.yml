@@ -10,13 +10,10 @@ on:
       - bridge/android/**
       - scripts/fixtures/android/**
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: real-android-analysis-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   android-analysis:

@@ -6,7 +6,13 @@ import { requireMcpOutput } from "../../lib/mcp-verifier-results.mjs";
 export const verifyAndroidClassSearch = async ({ client, path, sha256 }) => {
   const search = async (query) => {
     const response = await client.callTool(
-      { name: "search_android_classes", arguments: { path, query } },
+      // The verifier needs a complete oracle, not the public default page.
+      // The fixed ApiDemos fixture has 2,876 classes; 4,096 keeps it in one
+      // complete request while ordinary callers retain the 256-row default.
+      {
+        name: "search_android_classes",
+        arguments: { path, query, limit: 4096 },
+      },
       { timeout: 150_000 },
     );
     assert.notEqual(response.structuredContent, undefined);
